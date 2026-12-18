@@ -19,6 +19,7 @@ from sandplover.plot import append_colorbar
 from sandplover.section import BaseSection
 from sandplover.section import RadialSection
 from sandplover.utils import _points_in_polygon
+from sandplover.utils import extent_from_coords
 from sandplover.utils import is_ndarray_or_xarray
 
 # from shapely.geometry.polygon import Polygon
@@ -120,12 +121,7 @@ class BasePlanform(abc.ABC):
         # get the extent as arbitrary dimensions
         d0, d1 = field.dims
         d0_arr, d1_arr = field[d0], field[d1]
-        _extent = [
-            d1_arr[0],  # dim1, 0
-            d1_arr[-1] + d1_arr[1],  # dim1, end + dx
-            d0_arr[-1] + d0_arr[1],  # dim0, end + dx
-            d0_arr[0],
-        ]  # dim0, 0
+        _extent = extent_from_coords(d0_arr, d1_arr)
 
         im = ax.imshow(
             field,

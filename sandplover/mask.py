@@ -12,6 +12,7 @@ from skimage import measure
 from skimage import morphology
 
 from sandplover.plot import append_colorbar
+from sandplover.utils import extent_from_coords
 from sandplover.utils import is_ndarray_or_xarray
 
 
@@ -254,12 +255,7 @@ class BaseMask(abc.ABC):
         # make the extent to show
         d0, d1 = self.integer_mask.dims
         d0_arr, d1_arr = self.integer_mask[d0], self.integer_mask[d1]
-        _extent = [
-            d1_arr[0],  # 0
-            d1_arr[-1] + d1_arr[1],  # end + dx
-            d0_arr[-1] + d0_arr[1],  # end + dx
-            d0_arr[0],
-        ]  # 0
+        _extent = extent_from_coords(d0_arr, d1_arr)
         im = ax.imshow(self.integer_mask, cmap=cmap, extent=_extent, **kwargs)
 
         if colorbar:

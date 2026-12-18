@@ -158,6 +158,26 @@ class TestPlanform:
         plnfrm._show(_field, ax=ax, cmap="cividis")
         plt.close()
 
+    def test_Planform_show_extent_nonzero_origin(self):
+        """Extent spans the coordinates, whatever the origin (not end+coord[1])."""
+        from sandplover.cube import DataCube
+
+        y = 1000.0 + np.arange(4) * 2.0  # origin far from zero, dy = 2
+        x = 5000.0 + np.arange(6) * 0.5  # dx = 0.5
+        da = xr.DataArray(
+            np.random.default_rng(0).random((3, 4, 6)),
+            dims=("time", "y", "x"),
+            coords={"time": [0.0, 1.0, 2.0], "y": y, "x": x},
+        )
+        cube = DataCube({"eta": da})
+        plnfrm = Planform(cube, idx=-1)
+        fig, ax = plt.subplots()
+        im = plnfrm._show(plnfrm["eta"], ax=ax, colorbar=False)
+        left, right, bottom, top = im.get_extent()
+        plt.close()
+        assert (left, right) == pytest.approx((5000.0, 5003.0))
+        assert (bottom, top) == pytest.approx((1008.0, 1000.0))
+
     @pytest.mark.skipif(sys.platform == "win32", reason="TCL install error common.")
     def test_Planform_public_show(self):
         golfcube = golf_sandsuet()

@@ -188,6 +188,20 @@ class TestBaseMask:
         basemask.show(ax=ax)
         plt.close()
 
+    def test_show_extent_nonzero_origin(self):
+        da = xr.DataArray(
+            np.random.default_rng(0).random((4, 6)),
+            dims=("y", "x"),
+            coords={"y": 1000.0 + np.arange(4) * 2.0, "x": 5000.0 + np.arange(6) * 0.5},
+        )
+        basemask = BaseMask("field", da)
+        fig, ax = plt.subplots()
+        basemask.show(ax=ax, colorbar=False)
+        left, right, bottom, top = ax.images[0].get_extent()
+        plt.close()
+        assert (left, right) == pytest.approx((5000.0, 5003.0))
+        assert (bottom, top) == pytest.approx((1008.0, 1000.0))
+
     @pytest.mark.skipif(sys.platform == "win32", reason="TCL install error common.")
     def test_show_error_nomask(self):
         """
